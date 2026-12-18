@@ -4,10 +4,22 @@ project_id = "triz-note-native"
 # Explicit getUser JWT verification supports Supabase signing-key rotation.
 verify_jwt = false
 
+[functions.apple-subscription-notifications]
+# Apple sends a signed JWS, not a Supabase JWT. The handler verifies the JWS.
+verify_jwt = false
+
+[functions.google-play-notifications]
+# Pub/Sub push sends a Google-signed OIDC token, verified by the handler.
+verify_jwt = false
+
 [functions.delete-account]
 # The function verifies the bearer token with getUser and requires fresh credentials.
 verify_jwt = false
 
 [functions.effects-content]
 # handler authenticates with getUser, then checks verified premium entitlement.
+verify_jwt = false
+
+[functions.check-entitlement]
+# Handler authenticates with getUser before performing store revalidation.
 verify_jwt = false

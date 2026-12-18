@@ -29,6 +29,9 @@ Deno.serve(async req=>{
    // A valid code from some other Apple account must never delete this account.
    if(payload.sub!==apple.id)return json({error:'IDENTITY_MISMATCH'},403);
    await applePost('revoke',new URLSearchParams({client_id:clientId,client_secret:secret,token:tokens.refresh_token,token_type_hint:'refresh_token'}));
+  }else if(user.identities?.some(i=>i.provider==='google')){
+   // Google OAuth accounts have no app password. The authenticated session and
+   // explicit destructive confirmation are the available in-app proof here.
   }else{
    if(!user.email||typeof body.password!=='string'||!body.password||body.password.length>1024)return json({error:'REAUTH_REQUIRED'},401);
    const auth=createClient(url,required('SUPABASE_ANON_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});

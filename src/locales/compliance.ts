@@ -12,6 +12,11 @@ export const complianceCopy={
  password:q('본인 확인을 위해 비밀번호를 입력하세요.','Enter your password to confirm your identity.','本人確認のためパスワードを入力してください。','请输入密码以验证身份。'),
  confirm:q('영구 삭제하기','Delete permanently','完全に削除する','永久删除'),cancel:q('취소','Cancel','キャンセル','取消'),
  failed:q('요청을 완료하지 못했습니다. 다시 시도하거나 고객지원에 문의하세요.','Unable to complete the request. Try again or contact support.','処理を完了できませんでした。再試行するかサポートにお問い合わせください。','无法完成请求，请重试或联系客服。'),
+ purchaseOpening:q('App Store 결제 창을 여는 중입니다…','Opening the App Store purchase sheet…','App Storeの購入画面を開いています…','正在打开 App Store 购买页面…'),
+ purchaseDelayed:q('App Store 결제 창에서 응답이 없습니다. 중복 구매를 피하려면 앱을 다시 열어 구독 상태를 확인한 뒤 재시도하세요.','The App Store purchase sheet did not respond. To avoid a duplicate purchase, reopen the app and check your subscription before retrying.','App Storeの購入画面から応答がありません。重複購入を避けるため、アプリを開き直して契約状態を確認してから再試行してください。','App Store 购买页面没有响应。为避免重复购买，请重新打开应用并确认订阅状态后再试。'),
+ purchaseCancelled:q('결제가 취소되었습니다. 구매하지 않았다면 다시 시도할 수 있습니다.','Purchase was canceled. You can try again if you did not complete a purchase.','購入がキャンセルされました。購入が完了していなければ再試行できます。','购买已取消。如果未完成购买，可以重试。'),
+ linkedPurchase:q('이 스토어 계정의 구독은 다른 TRIZ NOTE 계정에 연결되어 있습니다. 처음 구독한 계정으로 로그인하세요. 계정 변경이 필요하면 고객지원에 문의하세요. 이 시도로 중복 결제되지는 않았습니다.','This store account’s subscription is linked to another TRIZ NOTE account. Sign in to the account used for the original purchase, or contact support to change accounts. This attempt did not create a second charge.','このストアアカウントの契約は別のTRIZ NOTEアカウントに紐付いています。最初に購入したアカウントでログインするか、アカウント変更についてサポートにお問い合わせください。今回の操作で二重請求は発生していません。','此商店账户的订阅已关联至其他TRIZ NOTE账户。请登录首次购买时使用的账户，或联系客服申请更换账户。本次操作未产生重复扣费。'),
+ switchAccount:q('다른 계정으로 로그인','Sign in to another account','別のアカウントでログイン','登录其他账户'),
  appleDelete:q('Apple 계정으로 본인 확인 후 삭제합니다.','Confirm with Apple before deleting.','Appleで本人確認してから削除します。','通过Apple验证身份后删除。'),
  webDelete:q('웹에서 계정 삭제 요청','Request account deletion on the web','Webで削除をリクエスト','在网页申请删除账户'),
  annual:q('연간 구독 · 1년','Annual subscription · 1 year','年間プラン・1年','年度订阅 · 1年'),
@@ -21,7 +26,9 @@ export const complianceCopy={
  pending:q('구매 확인을 기다리고 있습니다.','Waiting for purchase confirmation.','購入の確認を待っています。','正在等待购买确认。'),
  noAnnual:q('연간 상품 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.','Unable to load the annual plan. Please reopen this screen later.','年間プランを取得できませんでした。後で画面を開き直してください。','无法加载年度套餐，请稍后重新打开此页面。'),
  legalHint:q('가입 전에 이용약관과 개인정보처리방침을 확인해 주세요.','Read the terms and privacy policy before creating an account.','登録前に利用規約とプライバシーポリシーをご確認ください。','注册前请阅读使用条款和隐私政策。'),
- active:q('구독 이용 중','Subscription active','契約中','订阅有效'),
+ active:q('구독 중','Subscribed','購読中','订阅中'),
+ testAccess:q('테스트 이용권 사용 중','Test access active','テスト利用権を使用中','测试权限使用中'),
+ testAccessNoExpiry:q('이용 종료일: 별도 설정 없음 (테스트 권한)','Access end date: not set (test access)','利用期限：設定なし（テスト権限）','使用截止日期：未设置（测试权限）'),
  inactive:q('활성 구독 없음','No active subscription','有効な契約なし','无有效订阅'),
  expiry:q('이용 종료일','Access until','利用期限','使用截止日期')
 };

@@ -11,6 +11,9 @@ test('all menu content is behind a non-anonymous session; guest bypass removed',
  assert.ok(app.indexOf('if(recovery||!session')<app.indexOf('<Home completed='));
  const auth=read('src/screens/Auth.tsx');
  for(const text of ['signInWithPassword','signUp','signInWithGoogle','<AppleLogin','<LegalLinks','<ManageSubscription'])assert.ok(auth.includes(text));
+ assert.match(auth,/require\('\.\.\/\.\.\/assets\/google-g\.png'\)/);
+ assert.match(auth,/accessibilityLabel=\{googleTitle\}/);
+ assert.match(read('src/AppleLogin.tsx'),/if\(!releaseConfig\.appleLogin\|\|!api\)return null/);
 });
 test('PKCE callbacks are exact matched and exchanged only once',async()=>{
  const codes=[];
@@ -20,6 +23,16 @@ test('PKCE callbacks are exact matched and exchanged only once',async()=>{
  await Promise.all([auth.handleAuthLink('triznote://auth/callback?code=good'),auth.handleAuthLink('triznote://auth/callback?code=good')]);
  assert.deepEqual(codes,['good']);
  await assert.rejects(auth.handleAuthLink('triznote://auth/callback?error_description=denied'),/denied/);
+});
+test('email signup uses a public confirmation page and returns to login after the alert',()=>{
+ const auth=read('src/screens/Auth.tsx');
+ assert.match(auth,/emailRedirectTo:new URL\('email-confirmed\.html',releaseConfig\.website\)/);
+ assert.match(auth,/onPress:\(\)=>\{setMode\('login'\);setPassword\(''\)/);
+ const page=read('legal-site/public/email-confirmed.html');
+ const script=read('legal-site/public/email-confirmed.js');
+ assert.match(page,/앱으로 돌아가/);
+ assert.match(script,/history\.replaceState\(null, '', location\.pathname\)/);
+ assert.match(script,/Email confirmed/);
 });
 test('Google uses the system browser and cancellation does not create a session',async()=>{
  let result={type:'cancel'};const callbacks=[];const opens=[];

@@ -1,5 +1,5 @@
 // Service credentials remain server-side; no client-supplied user ID or object path.
-export function createHandler(admin:any,baseUrl:string,now=()=>Date.now()){
+export function createHandler(admin:any,baseUrl:string,now=()=>Date.now(),check:(admin:any,user:any,now:number)=>Promise<{active:boolean;expiresAt:string|null}>){
  const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
  return async(req:Request)=>{
   if(req.method!=='POST')return json({error:'METHOD_NOT_ALLOWED'},405);
@@ -8,14 +8,9 @@ export function createHandler(admin:any,baseUrl:string,now=()=>Date.now()){
   try{
    const {data:{user},error:authError}=await admin.auth.getUser(token);
    if(authError||!user||user.is_anonymous)return json({error:'UNAUTHORIZED'},401);
-   const override=user.app_metadata?.premium_override===true;
-   let expiry=now()+300000;
-   if(!override){
-    const {data:access,error:accessError}=await admin.from('entitlements').select('active,expires_at,verified_at').eq('user_id',user.id).eq('entitlement','premium').maybeSingle();
-    if(accessError)return json({error:'ACCESS_CHECK_FAILED'},503);
-    expiry=Date.parse(access?.expires_at??'');
-    if(!access?.active||!access.verified_at||!Number.isFinite(expiry)||expiry<=now())return json({error:'SUBSCRIPTION_REQUIRED'},403);
-   }
+   const access=await check(admin,user,now());
+   if(!access.active)return json({error:'SUBSCRIPTION_REQUIRED'},403);
+   const expiry=access.expiresAt?Date.parse(access.expiresAt):now()+300000;
    const ttl=Math.min(300,Math.floor((expiry-now())/1000));
    if(ttl<1)return json({error:'SUBSCRIPTION_REQUIRED'},403);
    const issuedAt=now();

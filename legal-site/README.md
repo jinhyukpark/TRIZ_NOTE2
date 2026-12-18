@@ -17,6 +17,6 @@ Published policy assumptions confirmed for this release:
 
 These pages describe the implemented service and operational policy but are not a substitute for review by qualified legal counsel.
 
-Google-only in-app deletion currently falls through to password reauthentication; support email is provided as an alternative, not a claim that this flow is fixed.
+Email support remains available when users cannot access the app or complete in-app deletion. The Google-only in-app deletion flow uses the authenticated session and an explicit destructive confirmation; it still requires real-account QA before release.
 
 Deploy only this `public` directory using Firebase Hosting. Never deploy the mobile repository root or `.env` files. Confirm the live Hosting URL before changing app or Google OAuth configuration.

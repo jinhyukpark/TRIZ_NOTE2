@@ -27,9 +27,9 @@ test('compliance copy has all four languages',async()=>{
  const {complianceCopy}=await module('src/locales/compliance.ts');
  for(const row of Object.values(complianceCopy))for(const locale of ['ko','en','ja','zh'])assert.ok(row[locale]?.trim());
 });
-function deletionHarness({authenticated=true,passwordOk=true,apple=false,appleSubject='apple-owner'}={}){
+function deletionHarness({authenticated=true,passwordOk=true,apple=false,google=false,appleSubject='apple-owner'}={}){
  let handler;const events=[];
- const user={id:'verified-owner',email:'owner@example.com',identities:apple?[{id:'apple-owner',provider:'apple'}]:[]};
+ const user={id:'verified-owner',email:'owner@example.com',identities:apple?[{id:'apple-owner',provider:'apple'}]:google?[{id:'google-owner',provider:'google'}]:[]};
  const admin={auth:{getUser:async()=>({data:{user:authenticated?user:null},error:null}),admin:{signOut:async()=>{events.push('signOut');return {error:null};},deleteUser:async id=>{events.push('delete:'+id);return {error:null};}}}};
  const auth={auth:{signInWithPassword:async input=>({error:passwordOk?null:Error(),data:{user:input.email===user.email?user:null}}),signOut:async()=>({error:null})}};
  class SignJWT{setProtectedHeader(){return this;}setIssuer(){return this;}setSubject(){return this;}setAudience(){return this;}setIssuedAt(){return this;}setExpirationTime(){return this;}async sign(){return 'test-secret';}}
@@ -47,4 +47,9 @@ test('account deletion authenticates, confirms and reauthenticates before deleti
 test('Apple deletion rejects another identity and revokes Apple before deleting the owner',async()=>{
  const wrong=deletionHarness({apple:true,appleSubject:'other'});assert.equal((await wrong.call({confirmation:'DELETE_MY_ACCOUNT',appleCode:'code'})).status,403);assert.deepEqual(wrong.events,['exchange']);
  const good=deletionHarness({apple:true});assert.equal((await good.call({confirmation:'DELETE_MY_ACCOUNT',appleCode:'code'})).status,200);assert.deepEqual(good.events,['exchange','revoke','signOut','delete:verified-owner']);
+});
+test('Google OAuth account can be deleted without an app password after bearer authentication and confirmation',async()=>{
+ const h=deletionHarness({google:true});
+ assert.equal((await h.call({confirmation:'DELETE_MY_ACCOUNT'})).status,200);
+ assert.deepEqual(h.events,['signOut','delete:verified-owner']);
 });

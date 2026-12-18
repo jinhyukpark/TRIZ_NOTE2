@@ -18,13 +18,20 @@ test('settings shows the annual $5 plan in four languages, with guest and active
   guest.find(n=>n.type==='Button').props.onPress();assert.equal(opened,true);
   const active=nodes(exports.default({...props,signedIn:true,active:true,expires:'2027-09-24T00:00:00Z'}));
   assert.ok(active.some(n=>n.props.children===c.complianceCopy.active[locale]));
+  assert.equal(active.filter(n=>n.props.testID==='subscription-status-badge').length,1);
   assert.equal(active.filter(n=>n.type==='Button').length,0);
   assert.equal(active.filter(n=>n.type==='Manage').length,1);
+  const testAccess=nodes(exports.default({...props,signedIn:true,active:true,expires:null}));
+  assert.ok(testAccess.some(n=>n.props.children===c.complianceCopy.testAccess[locale]));
+  assert.ok(testAccess.some(n=>n.props.children===c.complianceCopy.testAccessNoExpiry[locale]));
+  assert.equal(testAccess.filter(n=>n.props.testID==='subscription-status-badge').length,1);
  }
 });
 test('account includes the plan while checkout preserves authoritative store pricing',()=>{
  assert.match(read('App.tsx'),/<SettingsSubscription signedIn=/);
  assert.match(read('src/screens/Store.tsx'),/annualPlan\(p,annualId,releaseConfig.googleBasePlan\)!\.price/);
+ assert.match(read('src/screens/Store.tsx'),/subscription\.override\?copy\.testAccess\[locale\]:copy\.active\[locale\]/);
+ assert.match(read('src/screens/Store.tsx'),/subscription\.override\?copy\.testAccessNoExpiry\[locale\]/);
 });
 test('inactive subscribers can subscribe; checking cannot trigger checkout',()=>{
  for(locale of ['ko','en','ja','zh']){

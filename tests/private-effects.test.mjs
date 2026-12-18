@@ -12,7 +12,13 @@ function fixture({user={id:'paid-user'},access={active:true,expires_at:new Date(
   if(table==='effect_content')return {eq:async()=>({data:rows,error:null})};
   const chain={eq:(k,v)=>{if(k==='user_id')owner=v;return chain;},maybeSingle:async()=>({data:access,error:null})};return chain;
  }}),storage:{from:bucket=>{assert.equal(bucket,'effect-content');return {createSignedUrls:async(paths,seconds)=>{signs++;ttl=seconds;return {data:paths.map(path=>({path,signedUrl:base+'/storage/v1/object/sign/effect-content/'+path+'?token=test'})),error:failure?new Error('failed'):null};}};}}};
- return {run:authorization=>exports.createHandler(admin,base,()=>now)(new Request(base,{method:'POST',headers:authorization?{Authorization:authorization}:{}})),state:()=>({signs,ttl,owner})};
+ const check=async(_,user)=>{
+  if(user.app_metadata?.premium_override===true)return {active:true,expiresAt:null};
+  const {data}=await admin.from('entitlements').select().eq('user_id',user.id).maybeSingle();
+  const expiry=Date.parse(data?.expires_at??'');
+  return {active:!!data?.active&&!!data.verified_at&&Number.isFinite(expiry)&&expiry>now,expiresAt:data?.expires_at??null};
+ };
+ return {run:authorization=>exports.createHandler(admin,base,()=>now,check)(new Request(base,{method:'POST',headers:authorization?{Authorization:authorization}:{}})),state:()=>({signs,ttl,owner})};
 }
 test('private Effects refuses missing, anonymous, nonpaying, expired and revoked access before signing',async()=>{
  for(const setup of [{user:null},{user:{id:'guest',is_anonymous:true}},{access:null},{access:{active:false,expires_at:new Date(now+60000).toISOString(),verified_at:'yes'}},{access:{active:true,expires_at:new Date(now-1).toISOString(),verified_at:'yes'}},{access:{active:true,expires_at:null,verified_at:'yes'}},{access:{active:true,expires_at:new Date(now+60000).toISOString(),verified_at:null}}]){

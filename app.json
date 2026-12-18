@@ -2,7 +2,7 @@
   "expo": {
     "name": "TRIZ Note",
     "slug": "triz-note-native",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "scheme": "triznote",
     "orientation": "default",
     "icon": "./assets/android-icon-note-brain-v6.png",
@@ -16,11 +16,12 @@
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.triznote.app",
+      "buildNumber": "7",
       "infoPlist": {"ITSAppUsesNonExemptEncryption": false}
     },
     "android": {
       "package": "com.triznote.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "icon": "./assets/android-icon-note-brain-v6.png",
       "permissions": ["com.android.vending.BILLING"],
       "adaptiveIcon": {

@@ -19,10 +19,11 @@ export function useSubscription(userId?:string){
     if(owner.current===userId)setState({owner:userId,loading:false,active:true,override:true,expires:null,error:false});
     return true;
    }
-   const{data,error}=await supabase.from('entitlements').select('active,expires_at').eq('user_id',userId).eq('entitlement','premium').maybeSingle();
+   const{data,error}=await supabase.functions.invoke<{active:boolean;expiresAt:string|null}>('check-entitlement',{body:{}});
    if(error)throw error;
-   const active=isEntitled(data);
-   if(owner.current===userId)setState({owner:userId,loading:false,active,override:false,expires:data?.expires_at??null,error:false});
+   if(!data||typeof data.active!=='boolean')throw Error('INVALID_ACCESS_RESPONSE');
+   const active=data.active&&isEntitled({active:true,expires_at:data.expiresAt});
+   if(owner.current===userId)setState({owner:userId,loading:false,active,override:false,expires:data.expiresAt,error:false});
    return active;
   }catch{if(owner.current===userId)setState({owner:userId,loading:false,active:false,override:false,expires:null,error:true});throw Error('SUBSCRIPTION_LOOKUP_FAILED');}
  },[userId]);

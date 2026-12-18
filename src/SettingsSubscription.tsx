@@ -17,15 +17,17 @@ export const subscriptionSettingsCopy={
 };
 export default function SettingsSubscription({signedIn,active,loading,error,expires,onOpen}:{signedIn:boolean;active:boolean;loading:boolean;error:boolean;expires:string|null;onOpen:()=>void}){
  const {locale}=useLanguage(),c=subscriptionSettingsCopy;
- const status=!signedIn?c.guest[locale]:loading?c.checking[locale]:error?copy.failed[locale]:active?copy.active[locale]:copy.inactive[locale];
- return <View style={[s.card,{gap:12}]} testID="settings-subscription">
+ const testAccess=active&&!expires;
+ const status=!signedIn?c.guest[locale]:loading?c.checking[locale]:error?copy.failed[locale]:active?(testAccess?copy.testAccess[locale]:copy.active[locale]):copy.inactive[locale];
+ return <View style={[s.card,{gap:12},active&&!loading&&!error&&{borderColor:testAccess?colors.cyan:colors.lime}]} testID="settings-subscription">
   <Text style={s.heading}>{c.title[locale]}</Text>
+  {signedIn&&active&&!loading&&!error&&<View testID="subscription-status-badge" style={{alignSelf:'flex-start',backgroundColor:testAccess?colors.cyan:colors.lime,borderRadius:8,paddingHorizontal:14,paddingVertical:9}}><Text accessibilityLiveRegion="polite" style={{color:colors.bg,fontSize:18,fontWeight:'800'}}>{status}</Text></View>}
   <Text style={[s.eyebrow,{color:colors.lime}]}>{copy.annual[locale]}</Text>
   {!active&&<><Text style={s.title}>{c.price[locale]}</Text>
   <Text style={s.muted}>{c.note[locale]}</Text></>}
   <Text style={s.text}>{copy.benefits[locale]}</Text>
-  <Text accessibilityLiveRegion="polite" style={s.muted}>{status}</Text>
-  {active&&expires&&<Text style={s.muted}>{copy.expiry[locale]}: {new Date(expires).toLocaleDateString(locale)}</Text>}
+  {(!signedIn||!active||loading||error)&&<Text accessibilityLiveRegion="polite" style={s.muted}>{status}</Text>}
+  {testAccess?<Text style={s.muted}>{copy.testAccessNoExpiry[locale]}</Text>:active&&expires&&<Text style={s.muted}>{copy.expiry[locale]}: {new Date(expires).toLocaleDateString(locale)}</Text>}
   {!active&&<Button disabled={signedIn&&loading} title={!signedIn?c.login[locale]:loading?c.checking[locale]:error?c.title[locale]:copy.subscribe[locale]} onPress={onOpen}/>}
   <ManageSubscription/>
   <Text style={s.muted}>{copy.renewal[locale]}</Text>
